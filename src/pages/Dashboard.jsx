@@ -5,7 +5,7 @@ import { Users, BookText, CirclePlus, Image as ImageIcon, ChevronRight, FileText
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [stats, setStats] = useState({ clients: 0, orders: 0, vitrine: 0 });
+  const [stats, setStats] = useState({ clients: 0, orders: 0, vitrine: 0, totalUnpaid: 0 });
   const [lastOrder, setLastOrder] = useState(null);
   const [clients, setClients] = useState([]);
   const [atelier, setAtelier] = useState({
@@ -49,7 +49,17 @@ const Dashboard = () => {
       
       setClients(allClients);
       setAtelier(settings);
-      setStats({ clients: allClients.length, orders: orders.length, vitrine: inventory.length });
+      
+      const unpaid = orders.reduce((acc, order) => {
+        return acc + (parseFloat(order.prixTotal || 0) - parseFloat(order.acompte || 0));
+      }, 0);
+
+      setStats({ 
+        clients: allClients.length, 
+        orders: orders.length, 
+        vitrine: inventory.length,
+        totalUnpaid: unpaid
+      });
       if (orders.length > 0) setLastOrder(orders[orders.length - 1]);
     };
     loadData();
@@ -80,6 +90,19 @@ const Dashboard = () => {
       `---------------------------\n` +
       `*Livraison prévue:* ${order.dateLivraison}\n\n` +
       `Merci pour votre confiance ! ✨`
+    );
+    window.location.href = `whatsapp://send?text=${text}`;
+  };
+
+  const sendReminder = (order) => {
+    const client = clients.find(cl => cl.id === order.clientId);
+    const reste = parseFloat(order.prixTotal) - parseFloat(order.acompte);
+    const text = encodeURIComponent(
+      `Bonjour ${client ? client.nom : 'cher client'}, c'est l'atelier ${atelier.atelier_nom || 'MaCout'}.\n\n` +
+      `Nous revenons vers vous concernant votre commande.\n` +
+      `Votre tenue est en cours de finition et sera bientôt prête pour l'essayage !\n\n` +
+      (reste > 0 ? `Rappel du solde à prévoir : ${reste} CFA` : ``) +
+      `À très bientôt à l'atelier. ✨`
     );
     window.location.href = `whatsapp://send?text=${text}`;
   };
@@ -144,8 +167,8 @@ const Dashboard = () => {
             <div className="stat-premium-value">{stats.orders}</div>
           </div>
           <div className="stat-premium-item" style={{ border: 'none' }}>
-            <div className="stat-premium-label">Vitrine</div>
-            <div className="stat-premium-value">{stats.vitrine}</div>
+            <div className="stat-premium-label">À Recevoir</div>
+            <div className="stat-premium-value" style={{ fontSize: 14 }}>{stats.totalUnpaid.toLocaleString()} <span style={{ fontSize: 10 }}>CFA</span></div>
           </div>
         </div>
       </div>
@@ -185,7 +208,12 @@ const Dashboard = () => {
             </div>
             <div className="activity-finance-premium">
               <div className="solde-premium">Solde : {(parseFloat(lastOrder.prixTotal) - parseFloat(lastOrder.acompte)).toLocaleString()} CFA</div>
-              <div className="payment-method-tag">Cash / MoMo</div>
+              <button 
+                onClick={() => sendReminder(lastOrder)}
+                style={{ background: 'rgba(212,175,55,0.1)', border: '1px solid var(--color-gold)', borderRadius: 15, padding: '4px 10px', fontSize: 10, color: 'var(--color-gold)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5 }}
+              >
+                <Share2 size={12} /> RAPPEL WHATSAPP
+              </button>
             </div>
           </>
         ) : (

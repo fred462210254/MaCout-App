@@ -11,6 +11,8 @@ const Settings = () => {
     atelier_logo: '',
     atelier_phone: '',
     atelier_pin: '',
+    atelier_secret_question: '',
+    atelier_secret_answer: '',
     atelier_id: ''
   });
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -92,6 +94,41 @@ const Settings = () => {
           <div className="input-group">
             <label><Lock size={14} style={{ marginRight: 5 }} /> Code d'Accès Atelier (PIN)</label>
             <input type="password" name="atelier_pin" value={settings.atelier_pin} onChange={handleInputChange} placeholder="Ex: 787898" />
+          </div>
+
+          <div style={{ padding: '15px 0', borderTop: '1px solid rgba(255,255,255,0.05)', marginTop: 10 }}>
+            <h3 style={{ fontSize: 13, color: 'var(--color-gold)', marginBottom: 15, display: 'flex', alignItems: 'center' }}>
+              <ShieldAlert size={16} style={{ marginRight: 8 }} /> SÉCURITÉ DE RÉCUPÉRATION
+            </h3>
+            
+            <div className="input-group">
+              <label>Question Secrète (Récupération)</label>
+              <select 
+                name="atelier_secret_question" 
+                value={settings.atelier_secret_question} 
+                onChange={handleInputChange}
+                style={{ width: '100%', background: 'rgba(255,255,255,0.05)', color: 'white', padding: 12, borderRadius: 8, border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }}
+              >
+                <option value="Nom de votre premier maître couturier">Nom de votre premier maître couturier</option>
+                <option value="Ville de naissance">Ville de naissance</option>
+                <option value="Nom de votre premier atelier">Nom de votre premier atelier</option>
+                <option value="Nom de votre plat béninois préféré">Nom de votre plat béninois préféré</option>
+              </select>
+            </div>
+
+            <div className="input-group">
+              <label>Réponse Secrète</label>
+              <input 
+                type="text" 
+                name="atelier_secret_answer" 
+                value={settings.atelier_secret_answer} 
+                onChange={handleInputChange} 
+                placeholder="Votre réponse confidentielle..." 
+                required={!!settings.atelier_secret_question}
+                autoComplete="off"
+              />
+              <small style={{ color: 'var(--color-gray)', fontSize: 10, marginTop: 4 }}>Note: Elle servira à retrouver votre code en cas d'oubli.</small>
+            </div>
           </div>
 
           <button type="submit" className="btn-primary mt-4" style={{ background: saveSuccess ? '#4CAF50' : 'var(--color-gold)', color: 'black' }}>

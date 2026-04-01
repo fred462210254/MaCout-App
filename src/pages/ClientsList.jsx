@@ -34,6 +34,17 @@ const ClientsList = () => {
     window.location.href = `whatsapp://send?phone=${formattedPhone}&text=${message}`;
   };
 
+  const sendPersonalizedReminder = (e, client) => {
+    e.stopPropagation();
+    const formattedPhone = client.telephone.replace(/\s+/g, '');
+    const message = encodeURIComponent(
+      `Bonjour ${client.nom}, c'est votre atelier de couture.\n\n` +
+      `Votre commande progresse ! Nous serons bientôt prêts pour l'essayage.\n` +
+      `À très bientôt à l'atelier. ✨`
+    );
+    window.location.href = `whatsapp://send?phone=${formattedPhone}&text=${message}`;
+  };
+
   return (
     <div className="page-container">
       <header className="header flex-between">
@@ -138,7 +149,15 @@ const ClientsList = () => {
               )}
             </div>
             
-            <button className="btn-primary mt-4" onClick={() => setSelectedClient(null)}>
+            <button 
+              className="btn-primary mt-4" 
+              style={{ background: '#25D366', color: 'white', border: 'none' }}
+              onClick={(e) => sendPersonalizedReminder(e, selectedClient)}
+            >
+              <MessageCircle size={18} /> Rappel WhatsApp Essayage
+            </button>
+            
+            <button className="btn-primary mt-3" onClick={() => setSelectedClient(null)}>
               Fermer
             </button>
           </div>

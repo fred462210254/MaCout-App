@@ -171,6 +171,8 @@ export const getSettings = async () => {
       atelier_logo: null,
       atelier_phone: '',
       atelier_pin: '787898',
+      atelier_secret_question: 'Nom de votre premier maître couturier',
+      atelier_secret_answer: '',
       atelier_id: `atelier_${Math.random().toString(36).substr(2, 9)}`
     };
     await saveSettings(defaultSettings);

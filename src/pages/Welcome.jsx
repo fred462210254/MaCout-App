@@ -9,6 +9,9 @@ const Welcome = () => {
   const [showPinModal, setShowPinModal] = useState(false);
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
+  const [showRecoveryModal, setShowRecoveryModal] = useState(false);
+  const [recoveryAnswer, setRecoveryAnswer] = useState('');
+  const [recoverySuccess, setRecoverySuccess] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,6 +33,15 @@ const Welcome = () => {
     } else {
       setError("Code incorrect. Demandez au couturier.");
       setPin('');
+    }
+  };
+
+  const handleRecovery = (e) => {
+    e.preventDefault();
+    if (recoveryAnswer.trim().toLowerCase() === settings?.atelier_secret_answer?.trim().toLowerCase()) {
+      setRecoverySuccess(true);
+    } else {
+      alert("Réponse incorrecte. Veuillez réessayer.");
     }
   };
 
@@ -118,7 +130,71 @@ const Welcome = () => {
               {error && <p style={{ color: '#FF5252', fontSize: 12, textAlign: 'center', marginBottom: 15 }}>{error}</p>}
               
               <button type="submit" className="btn-primary mt-2">DÉVERROUILLER</button>
+
+              <button 
+                type="button" 
+                onClick={() => {
+                  setShowPinModal(false);
+                  setShowRecoveryModal(true);
+                }}
+                style={{ width: '100%', background: 'none', border: 'none', color: 'var(--color-gray)', fontSize: 11, marginTop: 15, textDecoration: 'underline' }}
+              >
+                Code PIN oublié ?
+              </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* RECOVERY MODAL */}
+      {showRecoveryModal && (
+        <div className="modal-overlay" style={{ backdropFilter: 'blur(15px)' }}>
+          <div className="card" style={{ width: '90%', maxWidth: 350, border: '1px solid var(--color-gold)', position: 'relative' }}>
+            <button onClick={() => setShowRecoveryModal(false)} style={{ position: 'absolute', top: 15, right: 15, background: 'none', border: 'none' }}>
+              <X size={24} color="var(--color-gray)" />
+            </button>
+            
+            <div style={{ textAlign: 'center', marginBottom: 25 }}>
+              <ShieldAlert size={40} color="var(--color-gold)" style={{ margin: '0 auto 10px' }} />
+              <h2 style={{ color: 'white' }}>Récupération</h2>
+              <p style={{ fontSize: 12, color: 'var(--color-gray)' }}>Répondez à votre question secrète</p>
+            </div>
+
+            {recoverySuccess ? (
+               <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                 <p style={{ fontSize: 14, color: 'white', marginBottom: 10 }}>Votre code d'accès est :</p>
+                 <div style={{ fontSize: 32, fontWeight: 'bold', color: 'var(--color-gold)', letterSpacing: 4, background: 'rgba(212,175,55,0.1)', padding: 15, borderRadius: 10 }}>
+                   {settings?.atelier_pin}
+                 </div>
+                 <button className="btn-primary mt-4" onClick={() => {
+                   setShowRecoveryModal(false);
+                   setShowPinModal(true);
+                   setRecoverySuccess(false);
+                   setRecoveryAnswer('');
+                 }}>RETOUR À LA CONNEXION</button>
+               </div>
+            ) : (
+              <form onSubmit={handleRecovery}>
+                <div className="input-group">
+                  <label style={{ color: 'var(--color-gold)', fontSize: 12, marginBottom: 10, display: 'block' }}>
+                    {settings?.atelier_secret_question || "Question non configurée"}
+                  </label>
+                  <input 
+                    type="text" 
+                    value={recoveryAnswer} 
+                    onChange={(e) => setRecoveryAnswer(e.target.value)} 
+                    placeholder="Votre réponse..." 
+                    required 
+                    autoFocus
+                  />
+                </div>
+                
+                <button type="submit" className="btn-primary mt-2">VÉRIFIER LA RÉPONSE</button>
+                <p style={{ fontSize: 10, color: 'var(--color-gray)', textAlign: 'center', marginTop: 15 }}>
+                  Note: Si vous n'avez pas configuré de question, contactez l'assistance.
+                </p>
+              </form>
+            )}
           </div>
         </div>
       )}
