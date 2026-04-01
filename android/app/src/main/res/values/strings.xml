@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Métier Couture</string>
+    <string name="title_activity_main">Métier Couture</string>
+    <string name="package_name">com.metier.app</string>
+    <string name="custom_url_scheme">com.metier.app</string>
+</resources>
