@@ -45,3 +45,12 @@ jobs:
         with:
           name: MaCout-App-Debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: 📂 Deploy to Hostinger (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ./public_html/
